@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كتاب أحكام التجويد - معلم القرآن</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-header">
+    <div class="header-right">
+      <h1 class="book-title">أحكام التجويد</h1>
+      <span class="arrow-badge">←</span>
+    </div>
+    <div class="header-left">
+      <div class="mini-cards">
+        <button type="button" class="mini-card mini-card-btn" onclick="openBookModal()" title="فتح الكتاب الكامل">
+          <span class="mini-icon">📖</span>
+          <span>الكتاب</span>
+        </button>
+        <button type="button" class="mini-card mini-card-btn" onclick="toggleIndexModal()" title="فهرس الأحكام">
+          <span>الفهرس</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="rules-bar" id="rulesBar" aria-label="أحكام التجويد"></nav>
+
+  <main class="container">
+    <section class="rule-card" id="ruleCard">
+      <div class="rule-header">
+        <h2 id="ruleTitle">الإظهار الحلقي</h2>
+        <span class="rule-dot"></span>
+      </div>
+      <p class="reciter">التلاوة المرجعية: الشيخ محمود خليل الحصري</p>
+
+      <h3 class="section-heading">شرح الحكم</h3>
+      <p class="rule-desc" id="ruleDesc"></p>
+
+      <h3 class="section-heading">الأمثلة القرآنية (المس الآية لتشغيلها بصوت الحصري)</h3>
+      <div class="examples-list" id="examplesList"></div>
+      <p class="audio-status" id="audioStatus" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="bottom-nav">
+    <button type="button" class="nav-btn prev-btn" id="prevBtn" onclick="prevRule()">الصفحة السابقة</button>
+    <button type="button" class="nav-btn stop-btn" id="stopBtn" onclick="stopAudio()">■ إيقاف</button>
+    <button type="button" class="nav-btn next-btn" id="nextBtn" onclick="nextRule()">الصفحة التالية</button>
+  </footer>
+
+  <!-- نافذة ملء الشاشة: كارت الحكم والذكر ثابت بالأعلى والفهرس يتحرك تحته -->
+  <div id="bookModal" class="book-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="book-modal-content">
+      <div class="book-modal-header">
+        <span id="modalTitle">كتاب أحكام التجويد الكامل (21 فصلاً)</span>
+        <button type="button" class="close-modal-btn" onclick="closeBookModal()">إغلاق ✖</button>
+      </div>
+      <div class="book-modal-body" id="bookModalBody">
+        <div class="pinned-reader-section">
+          <div class="chapter-reader" id="chapterReader"></div>
+          <div class="chapter-reader-actions">
+            <button type="button" class="reader-nav-btn" id="readerPrevBtn" onclick="prevChapterReader()">الفصل السابق</button>
+            <button type="button" class="reader-nav-btn" id="readerAudioBtn" onclick="toggleCurrentChapterAudio()">▶ تشغيل بصوت الحصري</button>
+            <button type="button" class="reader-nav-btn" id="readerNextBtn" onclick="nextChapterReader()">الفصل التالي</button>
+          </div>
+        </div>
+        <div class="scrollable-chapters-section" id="scrollableChaptersSection">
+          <div class="book-chapters-list" id="bookChaptersList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة فهرس الفصول والانتقال المباشر للباب المطلوب -->
+  <div id="indexModal" class="book-modal" role="dialog" aria-modal="true" aria-labelledby="indexModalTitle">
+    <div class="book-modal-content index-modal-content">
+      <div class="book-modal-header">
+        <span id="indexModalTitle">فهرس أبواب وفصول الكتاب</span>
+        <button type="button" class="close-modal-btn" onclick="closeIndexModal()">إغلاق ✖</button>
+      </div>
+      <div class="index-modal-body" id="indexModalList"></div>
+    </div>
+  </div>
+
+  <audio id="reciterPlayer" preload="none"></audio>
+  <script src="script.js"></script>
+</body>
+</html>

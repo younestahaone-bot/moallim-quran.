@@ -1,0 +1,24 @@
+{
+  "name": "المصحف التفاعلي التعليمي",
+  "short_name": "المصحف التفاعلي",
+  "description": "المصحف التفاعلي التعليمي مع التفسير، التسميع، أحكام التجويد، حصن المسلم، ومواقيت الصلاة — يعمل أوفلاين.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d3b2e",
+  "theme_color": "#145a32",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icons/index.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/index.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
