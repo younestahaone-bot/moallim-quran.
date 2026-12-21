@@ -1,90 +1,459 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>كتاب أحكام التجويد - معلم القرآن</title>
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#145a32">
+    <title>معلم القرآن</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top-header">
-    <div class="header-right">
-      <h1 class="book-title">أحكام التجويد</h1>
-      <span class="arrow-badge">←</span>
-    </div>
-    <div class="header-left">
-      <div class="mini-cards">
-        <button type="button" class="mini-card mini-card-btn" onclick="openBookModal()" title="فتح الكتاب الكامل">
-          <span class="mini-icon">📖</span>
-          <span>الكتاب</span>
-        </button>
-        <button type="button" class="mini-card mini-card-btn" onclick="toggleIndexModal()" title="فهرس الأحكام">
-          <span>الفهرس</span>
-        </button>
-      </div>
-    </div>
-  </header>
 
-  <nav class="rules-bar" id="rulesBar" aria-label="أحكام التجويد"></nav>
-
-  <main class="container">
-    <section class="rule-card" id="ruleCard">
-      <div class="rule-header">
-        <h2 id="ruleTitle">الإظهار الحلقي</h2>
-        <span class="rule-dot"></span>
-      </div>
-      <p class="reciter">التلاوة المرجعية: الشيخ محمود خليل الحصري</p>
-
-      <h3 class="section-heading">شرح الحكم</h3>
-      <p class="rule-desc" id="ruleDesc"></p>
-
-      <h3 class="section-heading">الأمثلة القرآنية (المس الآية لتشغيلها بصوت الحصري)</h3>
-      <div class="examples-list" id="examplesList"></div>
-      <p class="audio-status" id="audioStatus" aria-live="polite"></p>
-    </section>
-  </main>
-
-  <footer class="bottom-nav">
-    <button type="button" class="nav-btn prev-btn" id="prevBtn" onclick="prevRule()">الصفحة السابقة</button>
-    <button type="button" class="nav-btn stop-btn" id="stopBtn" onclick="stopAudio()">■ إيقاف</button>
-    <button type="button" class="nav-btn next-btn" id="nextBtn" onclick="nextRule()">الصفحة التالية</button>
-  </footer>
-
-  <!-- نافذة ملء الشاشة: كارت الحكم والذكر ثابت بالأعلى والفهرس يتحرك تحته -->
-  <div id="bookModal" class="book-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="book-modal-content">
-      <div class="book-modal-header">
-        <span id="modalTitle">كتاب أحكام التجويد الكامل (21 فصلاً)</span>
-        <button type="button" class="close-modal-btn" onclick="closeBookModal()">إغلاق ✖</button>
-      </div>
-      <div class="book-modal-body" id="bookModalBody">
-        <div class="pinned-reader-section">
-          <div class="chapter-reader" id="chapterReader"></div>
-          <div class="chapter-reader-actions">
-            <button type="button" class="reader-nav-btn" id="readerPrevBtn" onclick="prevChapterReader()">الفصل السابق</button>
-            <button type="button" class="reader-nav-btn" id="readerAudioBtn" onclick="toggleCurrentChapterAudio()">▶ تشغيل بصوت الحصري</button>
-            <button type="button" class="reader-nav-btn" id="readerNextBtn" onclick="nextChapterReader()">الفصل التالي</button>
-          </div>
+    <!-- 1. شاشة الترحيب (غلاف المصحف) -->
+    <div id="splash-screen" class="screen active" onclick="openIndexWithResumeCheck()">
+        <div class="mushaf-cover">
+            <div class="cover-border">
+                <div class="ornament top">✦ ۞ ✦</div>
+                <h1 class="app-title">معلم القرآن</h1>
+                <div class="divider"></div>
+                <p class="welcome-quote">
+                    «مَنْ أَرَادَ الدُّنْيَا فَعَلَيْهِ بِالْقُرْآنِ<br>
+                    وَمَنْ أَرَادَ الْآخِرَةَ فَعَلَيْهِ بِالْقُرْآنِ<br>
+                    وَمَنْ أَرَادَهُمَا مَعًا فَعَلَيْهِ بِالْقُرْآنِ»
+                </p>
+                <div class="tap-hint">ألمس للدخول</div>
+                <div class="ornament bottom">✦ ۞ ✦</div>
+            </div>
         </div>
-        <div class="scrollable-chapters-section" id="scrollableChaptersSection">
-          <div class="book-chapters-list" id="bookChaptersList"></div>
+    </div>
+
+    <!-- 2. شاشة الفهرس (الـ 114 سورة بالترتيب) -->
+    <div id="index-screen" class="screen">
+        <header class="index-header">
+            <div class="index-top-row">
+                <button class="icon-btn" onclick="navigateTo('home-screen')" title="القائمة الرئيسية">☰</button>
+                <h2>الفهرس</h2>
+                <button class="icon-btn" onclick="resumeLastReading()" title="آخر قراءة">🔖</button>
+            </div>
+
+            <div class="index-tabs">
+                <button class="tab-btn active" data-tab="surah" onclick="switchIndexTab('surah')">السورة</button>
+                <button class="tab-btn" data-tab="juz" onclick="switchIndexTab('juz')">الجزء</button>
+                <button class="tab-btn" data-tab="page" onclick="switchIndexTab('page')">الصفحة</button>
+                <button class="tab-btn" data-tab="rub" onclick="switchIndexTab('rub')">الربع</button>
+            </div>
+        </header>
+
+        <div class="search-wrap">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="index-search" placeholder="ابحث عن السورة بالاسم أو الرقم..." oninput="filterIndexList()">
+            </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- نافذة فهرس الفصول والانتقال المباشر للباب المطلوب -->
-  <div id="indexModal" class="book-modal" role="dialog" aria-modal="true" aria-labelledby="indexModalTitle">
-    <div class="book-modal-content index-modal-content">
-      <div class="book-modal-header">
-        <span id="indexModalTitle">فهرس أبواب وفصول الكتاب</span>
-        <button type="button" class="close-modal-btn" onclick="closeIndexModal()">إغلاق ✖</button>
-      </div>
-      <div class="index-modal-body" id="indexModalList"></div>
-    </div>
-  </div>
+        <div id="index-list" class="index-list"></div>
 
-  <audio id="reciterPlayer" preload="none"></audio>
-  <script src="script.js"></script>
+        <nav class="bottom-nav">
+            <button class="nav-item" onclick="openMushafAtCurrentPage()">
+                <span class="nav-icon">📖</span>
+                <span>المصحف</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('wird-screen')">
+                <span class="nav-icon">📕</span>
+                <span>ورد/أوفلاين</span>
+            </button>
+            <button class="nav-item active" onclick="navigateTo('index-screen')">
+                <span class="nav-icon">⚙️</span>
+                <span>الفهرس</span>
+            </button>
+            <button class="nav-item" onclick="openBookmarkInfo()">
+                <span class="nav-icon">🏷️</span>
+                <span>علاماتي</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('home-screen')">
+                <span class="nav-icon">•••</span>
+                <span>المزيد</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- 3. شاشة المصحف الشريف -->
+    <div id="quran-screen" class="screen">
+        <header class="mushaf-topbar">
+            <button class="back-btn" onclick="navigateTo('index-screen')">➜</button>
+            <div class="topbar-meta">
+                <span id="topbar-surah">سورة الفاتحة</span>
+                <span id="topbar-juz">الجزء ١</span>
+            </div>
+            <div class="topbar-actions">
+                <select id="reciter-select" title="القارئ"></select>
+                <input type="number" id="repeat-input" class="repeat-num-input" min="1" max="99" value="1" title="عدد مرات التكرار">
+                <button type="button" class="range-btn" onclick="openRepeatRangeModal()" title="تكرار آية أو مجموعة آيات">تكرار</button>
+            </div>
+        </header>
+
+        <div class="hint-banner">
+            المس الآية للتشغيل وحفظ الموضع • ضغطة مطولة للتفسير
+        </div>
+
+        <main class="mushaf-sheet-wrap">
+            <div class="mushaf-sheet" id="mushaf-sheet">
+                <div class="mushaf-page-frame" id="mushaf-page-frame">
+                    <div id="mushaf-page-content" class="mushaf-page-content"></div>
+                </div>
+
+                <footer class="mushaf-page-footer">
+                    <span id="footer-hizb">الحزب ١</span>
+                    <button class="page-num-pill" id="footer-page-num" onclick="openPageJump()">١</button>
+                    <span class="mushaf-edition">مصحف المدينة - حفص</span>
+                </footer>
+            </div>
+        </main>
+
+        <div class="page-nav-bar">
+            <button onclick="prevPage()">السابقة</button>
+            <span id="status-text">جاهز للقراءة</span>
+            <button onclick="nextPage()">التالية</button>
+        </div>
+
+        <div class="audio-bar">
+            <div class="audio-btns">
+                <button onclick="playCurrentPage()" class="action-btn">▶ تشغيل الصفحة</button>
+                <button onclick="stopAudio()" class="stop-btn">⏹ إيقاف</button>
+                <button onclick="clearLastReading()" class="ghost-btn">مسح العلامة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. شاشة القائمة الرئيسية -->
+    <div id="home-screen" class="screen">
+        <header class="app-header">
+            <div class="header-row">
+                <button class="back-btn" onclick="navigateTo('index-screen')">➜</button>
+                <h2>الخدمات الإضافية</h2>
+                <span></span>
+            </div>
+            <p class="subtitle">رفيقك في الحفظ والتجويد</p>
+        </header>
+
+        <div class="menu-grid">
+            <div class="menu-card" onclick="navigateTo('index-screen')">
+                <div class="icon-img-wrap"><img src="icons/index.png" alt="فهرس المصحف" class="menu-icon-img"></div>
+                <h3>فهرس المصحف</h3>
+                <span>١١٤ سورة • ٣٠ جزءاً</span>
+            </div>
+            <div class="menu-card" onclick="navigateTo('quiz-screen')">
+                <div class="icon-img-wrap"><img src="icons/quiz.png" alt="اختبار حفظك" class="menu-icon-img"></div>
+                <h3>اختبار حفظك</h3>
+                <span>مراجعة وتثبيت الآيات</span>
+            </div>
+            <div class="menu-card" onclick="navigateTo('tajweed-screen')">
+                <div class="icon-img-wrap"><img src="icons/tajweed.png" alt="أحكام التجويد" class="menu-icon-img"></div>
+                <h3>أحكام التجويد</h3>
+                <span>دليل الألوان والقواعد</span>
+            </div>
+            <div class="menu-card" onclick="navigateTo('hisn-screen')">
+                <div class="icon-img-wrap"><img src="icons/hisn.png" alt="حصن المسلم" class="menu-icon-img"></div>
+                <h3>حصن المسلم</h3>
+                <span>الأذكار اليومية</span>
+            </div>
+            <div class="menu-card" onclick="navigateTo('prayer-screen')">
+                <div class="icon-img-wrap"><img src="icons/prayer.png" alt="مواقيت الصلاة" class="menu-icon-img"></div>
+                <h3>مواقيت الصلاة</h3>
+                <span>تنبيهات الصلوات الخمس</span>
+            </div>
+            <div class="menu-card" onclick="navigateTo('wird-screen')">
+                <div class="icon-img-wrap"><img src="icons/wird.png" alt="وردك اليومي" class="menu-icon-img"></div>
+                <h3>وردك اليومي والأوفلاين</h3>
+                <span>متابعة الختمة والتحميل أوفلاين</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. شاشة اختبار حفظك -->
+    <div id="quiz-screen" class="screen">
+        <header class="tasmee-topbar">
+            <span id="tasmee-juz" class="tasmee-meta-text">الجزء الثلاثون</span>
+            <button type="button" class="tasmee-page-pill" id="tasmee-page-num" onclick="tasmeeJumpPage()">٥٨٢</button>
+            <span id="tasmee-surah" class="tasmee-meta-text">سورة النبأ</span>
+        </header>
+
+        <div class="tasmee-status-bar" id="tasmee-status-bar">
+            اضغط زر المايك وابدأ التسميع — الكلمات ستظهر تلقائياً عند قراءتها
+        </div>
+
+        <div class="tasmee-offline-bar">
+            <button type="button" class="t-off-btn" onclick="tasmeeToggleOfflineMode()" id="tasmee-offline-btn">وضع أوفلاين: تلقائي</button>
+            <button type="button" class="t-off-btn error-btn" onclick="tasmeeMarkCurrentError()">تعليم خطأ</button>
+            <button type="button" class="t-off-btn" onclick="tasmeeShowErrorsSummary()" id="tasmee-errors-badge">أخطاء الصفحة: 0</button>
+        </div>
+
+        <main class="tasmee-sheet-wrap">
+            <div class="tasmee-sheet" id="tasmee-sheet">
+                <div class="tasmee-page-content" id="tasmee-page-content"></div>
+            </div>
+        </main>
+
+        <footer class="tasmee-bottom-bar">
+            <div class="tasmee-pill-group">
+                <button type="button" class="t-ctrl-btn" onclick="tasmeeRevealNextAyah()" title="إظهار الآية التالية">+</button>
+                <button type="button" class="t-ctrl-btn" onclick="tasmeeHideLastAyah()" title="إخفاء آخر آية">-</button>
+            </div>
+            <button type="button" class="t-mic-btn" id="tasmee-mic-btn" onclick="toggleTasmeeMic()" title="تشغيل / إيقاف التسميع الصوتي">🎙️</button>
+            <button type="button" class="t-circle-btn" onclick="tasmeeResetPage()" title="إعادة إخفاء الصفحة">↻</button>
+            <div class="tasmee-pill-group">
+                <button type="button" class="t-ctrl-btn" onclick="tasmeePrevPage()" title="الصفحة السابقة">→</button>
+                <button type="button" class="t-ctrl-btn" onclick="tasmeeNextPage()" title="الصفحة التالية">←</button>
+            </div>
+            <button type="button" class="t-circle-btn" onclick="navigateTo('home-screen')" title="رجوع للقائمة">•••</button>
+        </footer>
+    </div>
+
+    <!-- 6. شاشة أحكام التجويد -->
+    <div id="tajweed-screen" class="screen" style="padding:0; overflow:hidden; height:100vh; flex-direction:column;">
+        <header class="sub-header" style="flex-shrink:0;">
+            <button class="back-btn" onclick="navigateTo('home-screen')">➜</button>
+            <h2>أحكام التجويد</h2>
+            <div class="header-actions-inline">
+                <button type="button" class="mutoon-toggle-btn" onclick="openMutoonLibrary()">المتون</button>
+            </div>
+        </header>
+        <iframe id="tajweed-frame" src="tajweed/index.html" title="كتاب أحكام التجويد" style="border:none; width:100%; flex:1; min-height:0; background:#f5f7f6;"></iframe>
+    </div>
+
+    <!-- 7. شاشة حصن المسلم -->
+    <div id="hisn-screen" class="screen">
+        <header class="sub-header">
+            <button class="back-btn" onclick="navigateTo('home-screen')">➜</button>
+            <h2>حصن المسلم</h2>
+            <span id="adhkar-counter-badge" class="book-counter">١ / ١</span>
+        </header>
+
+        <div class="adhkar-tabs-bar">
+            <button type="button" class="adhkar-tab-btn active" id="tab-morning" onclick="switchAdhkarPeriod('morning')">☀️ أذكار الصباح</button>
+            <button type="button" class="adhkar-tab-btn" id="tab-evening" onclick="switchAdhkarPeriod('evening')">🌙 أذكار المساء</button>
+            <button type="button" class="adhkar-tab-btn" id="tab-sleep" onclick="switchAdhkarPeriod('sleep')">🛏️ أذكار النوم</button>
+            <button type="button" class="adhkar-tab-btn" id="tab-hisn-book" onclick="toggleHisnBookDrawer()">📚 الكتاب الكامل (132 باب)</button>
+        </div>
+
+        <main class="adhkar-stage">
+            <div class="adhkar-card" id="adhkar-card">
+                <div class="adhkar-card-top">
+                    <span class="adhkar-period-chip" id="adhkar-period-chip">أذكار الصباح</span>
+                    <span class="adhkar-repeat-target" id="adhkar-repeat-target">التكرار المطلوب: ١</span>
+                </div>
+                <h3 class="adhkar-title" id="adhkar-title">عنوان الذكر</h3>
+                <p class="adhkar-text" id="adhkar-text"></p>
+                <p class="adhkar-benefit" id="adhkar-benefit"></p>
+                <div class="adhkar-actions-row">
+                    <button type="button" class="adhkar-counter-btn" id="adhkar-counter-btn" onclick="incrementAdhkarCount()">
+                        العدّاد: <span id="adhkar-done-count">0</span> / <span id="adhkar-goal-count">1</span>
+                    </button>
+                    <button type="button" class="adhkar-audio-btn" id="adhkar-play-btn" onclick="toggleAdhkarAudio()">🔊 استماع بصوت العفاسي</button>
+                    <button type="button" class="adhkar-stop-btn" onclick="stopAdhkarAudio()">⏹</button>
+                </div>
+                <div class="adhkar-audio-status" id="adhkar-audio-status">جاهز للاستماع بصوت الشيخ مشاري العفاسي</div>
+            </div>
+        </main>
+
+        <footer class="adhkar-nav-footer">
+            <button type="button" class="adhkar-nav-btn" onclick="prevAdhkar()">→ السابق</button>
+            <button type="button" class="adhkar-reset-btn" onclick="resetCurrentAdhkarCount()">تصفير العد</button>
+            <button type="button" class="adhkar-nav-btn" onclick="nextAdhkar()">التالي ←</button>
+        </footer>
+    </div>
+
+    <!-- 8. شاشة مواقيت الصلاة -->
+    <div id="prayer-screen" class="screen prayer-royal-screen">
+        <div class="prayer-royal-frame">
+            <div class="prayer-royal-topbar">
+                <button type="button" class="prayer-royal-back" onclick="navigateTo('home-screen')" title="رجوع">➜</button>
+                <select id="prayer-city-select" class="prayer-royal-select" onchange="onPrayerCityChange()">
+                    <option value="cairo">الجيزة / القاهرة</option>
+                    <option value="alex">الإسكندرية</option>
+                    <option value="makkah">مكة المكرمة</option>
+                    <option value="madinah">المدينة المنورة</option>
+                    <option value="riyadh">الرياض</option>
+                    <option value="dubai">دبي</option>
+                    <option value="amman">عمّان</option>
+                    <option value="istanbul">إسطنبول</option>
+                </select>
+                <select id="prayer-method-select" class="prayer-royal-select" onchange="recalculatePrayerTimes()">
+                    <option value="egypt">المصرية</option>
+                    <option value="ummalqura">أم القرى</option>
+                    <option value="mwl">رابطة العالم</option>
+                    <option value="isna">ISNA</option>
+                </select>
+                <button type="button" class="prayer-royal-gps" onclick="detectPrayerLocationGPS()">📍 GPS</button>
+            </div>
+
+            <div class="prayer-clock-arch">
+                <div class="prayer-clock-main">
+                    <span id="prayer-live-clock" class="prayer-live-clock">12:22</span>
+                    <div class="prayer-clock-side">
+                        <span id="prayer-live-ampm" class="prayer-live-ampm">AM</span>
+                        <span id="prayer-live-sec" class="prayer-live-sec">00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="prayer-date-hex">
+                <div id="prayer-hijri-date" class="prayer-hijri-date">السبت، ١٠ رجب ١٤٤٨ هـ</div>
+                <div id="prayer-greg-loc-date" class="prayer-greg-loc-date">١٩ ديسمبر ٢٠٢٦ م • الجيزة / القاهرة</div>
+            </div>
+
+            <div id="prayer-times-list" class="prayer-hex-list"></div>
+
+            <div class="prayer-royal-footer-info">
+                <div class="prayer-info-strip">
+                    <span id="prayer-qibla-label">القبلة: 136°</span>
+                    <span class="info-sep">|</span>
+                    <span id="prayer-duha-label">الضحى: 07:00 AM</span>
+                    <span class="info-sep">|</span>
+                    <span id="prayer-sunrise-label">الشروق: 06:45 AM</span>
+                </div>
+                <div id="prayer-source-note" class="prayer-source-note">حساب فلكي تلقائي (يعمل أوفلاين)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 9. شاشة الورد اليومي والتحميل أوفلاين -->
+    <div id="wird-screen" class="screen">
+        <header class="sub-header">
+            <button class="back-btn" onclick="navigateTo('home-screen')">➜</button>
+            <h2>وردك اليومي والأوفلاين</h2>
+            <span></span>
+        </header>
+        <div class="wird-body">
+            <div class="wird-card">
+                <h3>📥 تحميل صفحات المصحف للعمل أوفلاين</h3>
+                <p id="offline-saved-count" style="font-size:13px;color:#4f5d54;margin-bottom:8px;">الصفحات المحفوظة أوفلاين الآن: ١ / ٦٠٤</p>
+                <div class="offline-progress-wrap"><div class="offline-progress-bar" id="offline-progress-bar"></div></div>
+                <p id="offline-download-status" style="font-size:12px;color:#667069;margin-bottom:10px;">اضغط بالأسفل لتحميل جزء عمّ أو المصحف كاملاً على جهازك.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="action-btn" onclick="downloadPagesRangeOffline(582, 604)">تحميل جزء عمّ (٢٣ صفحة)</button>
+                    <button type="button" class="action-btn" onclick="downloadPagesRangeOffline(1, 604)">تحميل المصحف كاملاً (٦٠٤ صفحة)</button>
+                </div>
+            </div>
+
+            <div class="wird-card">
+                <h3>📕 متابعة الورد اليومي</h3>
+                <p id="wird-progress-label" style="font-size:14px;font-weight:700;margin-bottom:10px;">قرأت اليوم: ٠ من ٤ صفحة</p>
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+                    <label style="font-size:13px;">الهدف اليومي (صفحات):</label>
+                    <input type="number" id="wird-goal-input" min="1" max="604" value="4" style="width:70px;padding:6px;border-radius:8px;border:1px solid #ccd4cc;">
+                    <button type="button" class="ghost-btn" onclick="saveWirdGoal()">حفظ</button>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="action-btn" onclick="markWirdPageDone()">+ أتممت صفحة</button>
+                    <button type="button" class="ghost-btn" onclick="resetWirdToday()">تصفير اليوم</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التذكير بآخر قراءة -->
+    <div id="resume-modal" class="modal">
+        <div class="modal-content resume-box">
+            <h3>تذكير بآخر قراءة</h3>
+            <p id="resume-summary" class="resume-text"></p>
+            <p class="resume-question">هل تريد تكملة القراءة؟</p>
+            <div class="resume-actions">
+                <button class="btn-yes" onclick="confirmResumeYes()">نعم</button>
+                <button class="btn-no" onclick="confirmResumeNo()">لا</button>
+            </div>
+        </div>
+    </div>
+
+  
+    <!-- نافذة التفسير -->
+    <div id="tafsir-modal" class="modal" onclick="closeTafsir(event)">
+        <div class="modal-content">
+            <span class="close-btn" onclick="forceCloseTafsir()">×</span>
+            <h3 id="modal-ayah-title">تفسير الآية</h3>
+            <div class="modal-section">
+                <h4>📖 التفسير الميسر:</h4>
+                <p id="modal-tafsir-text"></p>
+            </div>
+            <div class="modal-section">
+                <h4>📜 أسباب النزول / فائدة:</h4>
+                <p id="modal-reason-text"></p>
+            </div>
+        </div>
+    </div>
+    <!-- نافذة تكرار آية أو مجموعة آيات -->
+    <div id="repeat-modal" class="modal" onclick="closeRepeatRangeModal(event)">
+        <div class="modal-content repeat-box">
+            <span class="close-btn" onclick="forceCloseRepeatRangeModal()">×</span>
+            <h3>تكرار آية أو مجموعة آيات</h3>
+            <p class="repeat-sub" id="repeat-surah-hint">الصفحة الحالية</p>
+            <div class="repeat-grid">
+                <label><span>من آية</span><select id="range-from-select"></select></label>
+                <label><span>إلى آية</span><select id="range-to-select"></select></label>
+                <label class="full-span"><span>عدد مرات التكرار</span><input type="number" id="range-repeat-count" min="1" max="99" value="3"></label>
+                <label class="full-span">
+                    <span>نظام التكرار</span>
+                    <select id="range-mode-select">
+                        <option value="group">تكرار المجموعة كاملة (من → إلى)</option>
+                        <option value="each">تكرار كل آية على حدة ثم الانتقال</option>
+                    </select>
+                </label>
+            </div>
+            <div class="resume-actions">
+                <button type="button" class="btn-yes" onclick="startRangeRepeat()">▶ بدء التكرار</button>
+                <button type="button" class="btn-no" onclick="clearRangeRepeat()">إلغاء النطاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مكتبة المتون العلمية -->
+    <div id="mutoon-modal" class="modal" onclick="closeMutoonModal(event)">
+        <div class="modal-content mutoon-modal-box">
+            <div class="mutoon-modal-top">
+                <h3 id="mutoon-modal-title">المتون العلمية</h3>
+                <button type="button" class="close-btn-inline" onclick="forceCloseMutoonModal()">×</button>
+            </div>
+            <div id="mutoon-shelf-view" class="mutoon-shelf-grid"></div>
+            <div id="mutoon-reader-view" class="mutoon-reader-view" style="display:none;">
+                <div id="mutoon-cover-stage" class="mutoon-cover-stage">
+                    <div class="mutoon-book-cover mutoon-hero-cover">
+                        <div class="mutoon-cover-frame-top">✦ ۞ ✦</div>
+                        <div class="mutoon-cover-book-title mutoon-hero-title" id="mutoon-reader-title"></div>
+                        <div class="mutoon-cover-badge" id="mutoon-reader-sub"></div>
+                    </div>
+                    <div id="mutoon-install-status" class="mutoon-install-status">جاهز للتحقق من وجود الكتاب على الذاكرة</div>
+                    <div class="mutoon-cover-actions">
+                        <button type="button" class="mutoon-btn-open" id="mutoon-open-btn" onclick="openSelectedMutoonBook()">فتح الكتاب</button>
+                        <button type="button" class="mutoon-btn-back" onclick="backToMutoonShelf()">الرجوع</button>
+                    </div>
+                </div>
+                <div id="mutoon-book-content-stage" class="mutoon-book-content-stage" style="display:none;">
+                    <div class="mutoon-reader-meta">
+                        <button type="button" class="mutoon-back-shelf" onclick="returnToBookCover()">← الرجوع للغلاف</button>
+                        <span id="mutoon-author-label"></span>
+                    </div>
+                    <div class="mutoon-audio-panel">
+                        <label class="mutoon-pdf-upload">
+                            <span>📄 تثبيت/استبدال PDF</span>
+                            <input type="file" id="mutoon-pdf-file" accept="application/pdf" onchange="handleMutoonPdfUpload(event)" hidden>
+                        </label>
+                        <button type="button" class="mutoon-play-btn" id="mutoon-open-pdf-btn" onclick="openMutoonPdfInTab()">فتح PDF</button>
+                        <button type="button" class="mutoon-stop-btn" onclick="clearMutoonPdf()">حذف من الذاكرة</button>
+                        <span id="mutoon-audio-status" class="mutoon-audio-status">مثبّت في ذاكرة البرنامج</span>
+                    </div>
+                    <div id="mutoon-pdf-viewer-wrap" class="mutoon-pdf-viewer-wrap" style="display:none;">
+                        <iframe id="mutoon-pdf-iframe" class="mutoon-pdf-iframe" title="معاينة PDF"></iframe>
+                    </div>
+                    <div class="mutoon-verses-box" id="mutoon-verses-box"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
 </body>
 </html>
